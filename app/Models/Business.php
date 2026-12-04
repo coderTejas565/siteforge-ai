@@ -18,4 +18,14 @@ class Business extends Model
     {
         return $this->hasMany(BusinessSource::class);
     }
+
+    /**
+     * Get the facts for the business.
+     *
+     * @return HasMany<BusinessFact, $this>
+     */
+    public function facts(): HasMany
+    {
+        return $this->hasMany(BusinessFact::class);
+    }
 }
