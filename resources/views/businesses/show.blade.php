@@ -16,7 +16,8 @@
         .muted { color: #64748b; font-size: 0.9rem; }
         ul.sources { list-style: none; padding: 0; margin: 0; }
         ul.sources li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 0.5rem; }
-        .source-main { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+        .source-main { display: flex; align-items: center; gap: 0.75rem; min-width: 0; overflow-wrap: anywhere; }
+        .source-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
         .badge { display: inline-block; padding: 0.15rem 0.5rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; border-radius: 999px; background: #e2e8f0; color: #1e293b; }
         .badge-success { background: #dcfce7; color: #166534; }
         .badge-warning { background: #fef3c7; color: #92400e; }
@@ -26,6 +27,7 @@
         a { color: #0f172a; }
         .actions { margin-top: 1.5rem; }
         .btn { display: inline-block; padding: 0.55rem 1rem; border-radius: 6px; border: 0; background: #0f172a; color: #ffffff; text-decoration: none; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
     </style>
 </head>
 <body>
@@ -35,6 +37,10 @@
         @endif
 
         @error('pdf')
+            <div class="error-box">{{ $message }}</div>
+        @enderror
+
+        @error('url_extraction')
             <div class="error-box">{{ $message }}</div>
         @enderror
 
@@ -62,12 +68,26 @@
             @if ($urlSources->isNotEmpty())
                 <ul class="sources">
                     @foreach ($urlSources as $source)
+                        @php($hasExtractedText = filled($source->extracted_text))
                         <li>
                             <div class="source-main">
                                 <span class="badge">{{ $source->type }}</span>
                                 <a href="{{ $source->source_url }}" target="_blank" rel="noopener noreferrer">
                                     {{ $source->source_url }}
                                 </a>
+                            </div>
+                            <div class="source-actions">
+                                @if ($source->type === 'website')
+                                    <span class="badge {{ $hasExtractedText ? 'badge-success' : 'badge-warning' }}">
+                                        {{ $hasExtractedText ? 'Extracted' : 'Not extracted' }}
+                                    </span>
+                                    <form method="POST" action="{{ route('businesses.sources.extract', [$business, $source]) }}" style="margin: 0;">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm">
+                                            {{ $hasExtractedText ? 'Re-extract' : 'Extract Text' }}
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </li>
                     @endforeach
