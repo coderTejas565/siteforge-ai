@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Business;
 use App\Models\BusinessSource;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use RuntimeException;
 use Tests\TestCase;
@@ -11,6 +12,13 @@ use Tests\TestCase;
 class BusinessCreationTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_create_page_displays_business_creation_form(): void
     {
@@ -117,7 +125,11 @@ class BusinessCreationTest extends TestCase
             ->all();
 
         $this->assertSame(
-            ['sunrise-bakery-portland', 'sunrise-bakery-portland-2', 'sunrise-bakery-portland-3'],
+            [
+                'sunrise-bakery-portland',
+                'sunrise-bakery-portland-2',
+                'sunrise-bakery-portland-3',
+            ],
             $slugs
         );
     }
@@ -189,6 +201,7 @@ class BusinessCreationTest extends TestCase
             ]);
         } finally {
             BusinessSource::flushEventListeners();
+
             $this->assertSame($initialBusinessCount, Business::count());
             $this->assertSame($initialSourceCount, BusinessSource::count());
         }

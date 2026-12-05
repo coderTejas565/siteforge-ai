@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Business;
 use App\Models\BusinessSource;
+use App\Models\User;
 use App\Services\Extraction\PdfExtractionService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -15,6 +16,13 @@ use Tests\TestCase;
 class BusinessPdfUploadTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_it_uploads_a_pdf_extracts_text_and_saves_private_business_source(): void
     {

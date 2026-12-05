@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Business;
 use App\Models\BusinessSource;
+use App\Models\User;
 use App\Services\Extraction\UrlExtractionService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Client\ConnectionException;
@@ -18,6 +19,8 @@ class BusinessUrlExtractionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->actingAs(User::factory()->create());
 
         // Keep Http::fake() tests deterministic without requiring external DNS.
         $this->app->instance(

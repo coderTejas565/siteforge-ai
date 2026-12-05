@@ -54,7 +54,7 @@ class BusinessController extends Controller
      */
     public function show(Business $business): View
     {
-        $business->load('sources');
+        $business->load(['sources', 'facts.source']);
 
         return view('businesses.show', [
             'business' => $business,
